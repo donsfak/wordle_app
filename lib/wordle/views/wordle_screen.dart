@@ -4,9 +4,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flip_card/flip_card.dart';
 import 'package:wordle/wordList.dart';
+import 'package:wordle/wordle/data/accents.dart';
 import 'package:wordle/wordle/wordle.dart';
 
-const List<String> wordList = WordList;
+// Le clavier n'a pas d'accents : É se joue E.
+// Le Set retire les doublons (tache/tâche).
+final List<String> wordList = WordList.map(removeAccents).toSet().toList();
 
 // Énumérons le statut du jeu
 enum GameStatus { playing, submitting, lost, won }
