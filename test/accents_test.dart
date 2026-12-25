@@ -32,6 +32,10 @@ void main() {
     expect(acceptedWords, isNot(contains('abzzx')));
   });
 
+  test('chaque solution figure dans acceptedWords', () {
+    expect(wordList.toSet().difference(acceptedWords), isEmpty);
+  });
+
   test('toutes les solutions sont acceptées comme essais', () {
     expect(acceptedGuesses, containsAll(wordList));
   });

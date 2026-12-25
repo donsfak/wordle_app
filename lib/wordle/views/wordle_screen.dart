@@ -13,7 +13,7 @@ import 'package:wordle/wordle/wordle.dart';
 // Le Set retire les doublons (tache/tâche).
 final List<String> wordList = WordList.map(removeAccents).toSet().toList();
 
-// Une solution doit toujours pouvoir être jouée, même absente de acceptedWords.
+// Par sécurité, une solution reste jouable même si elle manque à acceptedWords.
 final Set<String> acceptedGuesses = {...acceptedWords, ...wordList};
 
 /// Tire une solution parmi les mots connus, pas parmi tous les essais acceptés.

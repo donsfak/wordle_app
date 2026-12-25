@@ -155,7 +155,6 @@ const List<String> WordList = [
   'micro',
   'mieux',
   'mince',
-  'mitra', // Nom propre, ok?
   'moins',
   'monde',
   'monta', // verbe monter
