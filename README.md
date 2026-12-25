@@ -17,7 +17,7 @@ Compose un mot de 5 lettres avec le clavier affiché à l'écran ou celui de l'o
 Bon à savoir :
 
 - **Les accents sont ignorés** : É se joue E, et « degré » s'écrit DEGRE.
-- Un mot absent de la liste (environ 360 mots) est refusé, sans faire perdre d'essai.
+- Le mot à trouver vient d'une liste d'environ 360 mots, mais environ 7 000 mots sont acceptés comme essais, pluriels et verbes conjugués compris. Un mot inconnu est refusé, sans faire perdre d'essai.
 - Le thème clair ou sombre suit celui de l'appareil.
 
 ## Lancer le jeu
@@ -58,7 +58,9 @@ flutter analyze
 
 | Fichier | Rôle |
 |---|---|
-| `lib/wordList.dart` | Liste des mots, pour tirer la solution et valider les essais |
+| `lib/wordList.dart` | Liste des solutions possibles |
+| `lib/wordle/data/accepted_words.dart` | Liste plus large des essais acceptés, générée |
+| `tool/generate_accepted_words.dart` | Génération de cette liste |
 | `lib/wordle/views/wordle_screen.dart` | État et déroulement de la partie |
 | `lib/wordle/models/` | Lettres, mots et calcul des couleurs |
 | `lib/wordle/widgets/` | Grille, tuiles et clavier |
@@ -66,8 +68,14 @@ flutter analyze
 | `lib/app/` | Thèmes et couleurs |
 | `test/` | Tests du jeu |
 
-Pour ajouter un mot, écris-le dans `lib/wordList.dart`, avec exactement 5 lettres. Les accents sont acceptés, mais pas œ, æ, le trait d'union ni l'apostrophe. Lance ensuite `flutter test`.
+Pour ajouter une solution, écris-la dans `lib/wordList.dart`, avec exactement 5 lettres. Les accents sont acceptés, mais pas œ, æ, le trait d'union ni l'apostrophe. Lance ensuite `flutter test`. Une solution est toujours acceptée comme essai.
+
+La liste des essais vient du dictionnaire Hunspell français. Pour la régénérer, installe le paquet `hunspell-fr-classical` (Debian, Ubuntu), puis lance :
+
+```bash
+dart run tool/generate_accepted_words.dart
+```
 
 ## Licence
 
-Ce projet est sous [licence MIT](LICENSE).
+Ce projet est sous [licence MIT](LICENSE), sauf `lib/wordle/data/accepted_words.dart`, sous [MPL 2.0](licenses/MPL-2.0.txt). Ce fichier est tiré du dictionnaire français « classique » 7.0 de [Dicollecte](https://grammalecte.net/), © 2007-2018 ses contributeurs.

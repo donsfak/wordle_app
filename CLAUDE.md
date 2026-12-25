@@ -29,8 +29,11 @@ version de Flutter, mets à jour `flutter-version` dans le workflow.
 
 ## Architecture
 - `lib/wordle/views/wordle_screen.dart` : état et logique de la partie.
-- `lib/wordList.dart` : seule liste utilisée, pour tirer la solution et valider
-  les essais. `lib/wordle/data/word_list.dart` (anglais) n'est pas utilisé.
+- `lib/wordList.dart` : solutions possibles, des mots connus.
+- `lib/wordle/data/accepted_words.dart` : essais acceptés, en plus des
+  solutions. Fichier généré, sous MPL 2.0 : ne le modifie pas à la main, lance
+  `dart run tool/generate_accepted_words.dart`.
+- `lib/wordle/data/word_list.dart` (anglais) n'est pas utilisé.
 - Les couleurs des tuiles et des touches dépendent de `LetterStatus` et du thème.
   Elles sont définies dans `lib/app/app_colors.dart`.
 
