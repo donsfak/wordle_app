@@ -2,6 +2,7 @@
 
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flip_card/flip_card.dart';
 import 'package:wordle/wordList.dart';
 import 'package:wordle/wordle/data/accents.dart';
@@ -111,31 +112,65 @@ class _WordleScreenState extends State<WordleScreen>
         // Vous pouvez ajouter des actions ici plus tard (Aide, Stats, Thème)
         // actions: [ ... ],
       ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // La grille de jeu
-          // CORRIGÉ : Appel du widget Board sans le paramètre flipCardState
-          Board(
-            board: _board,
-            flipCardState:
-                _flipCardKeys, // Passe _flipCardKeys au paramètre flipCardState
-            flipCardKeys:
-                _flipCardKeys, // Passe aussi _flipCardKeys au paramètre flipCardKeys
-          ), // Passage des clés
-          const SizedBox(height: 40), // Espace entre grille et clavier
-          // Le clavier
-          Keyboard(
-            onKeyTapped: _onKeyTapped,
-            onDeleteTapped: _onDeleteTapped,
-            onEnterTapped: _onEnterTapped,
-            letters: _keyboardLetters,
-          ),
-          const SizedBox(height: 20), // Espace en bas
-        ],
+      body: Focus(
+        autofocus: true,
+        // Ni arrêt Tab, ni élément sans nom pour un lecteur d'écran
+        skipTraversal: true,
+        includeSemantics: false,
+        onKeyEvent: _onKeyEvent,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // La grille de jeu
+            // CORRIGÉ : Appel du widget Board sans le paramètre flipCardState
+            Board(
+              board: _board,
+              flipCardState:
+                  _flipCardKeys, // Passe _flipCardKeys au paramètre flipCardState
+              flipCardKeys:
+                  _flipCardKeys, // Passe aussi _flipCardKeys au paramètre flipCardKeys
+            ), // Passage des clés
+            const SizedBox(height: 40), // Espace entre grille et clavier
+            // Le clavier
+            Keyboard(
+              onKeyTapped: _onKeyTapped,
+              onDeleteTapped: _onDeleteTapped,
+              onEnterTapped: _onEnterTapped,
+              letters: _keyboardLetters,
+            ),
+            const SizedBox(height: 20), // Espace en bas
+          ],
+        ),
       ),
     );
+  }
+
+  // Clavier de l'ordinateur : mêmes actions que le clavier affiché
+  KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    // Laisse passer les raccourcis, comme Ctrl+R
+    if (event is KeyUpEvent ||
+        keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+
+    final key = event.logicalKey;
+    final letter = removeAccents(event.character ?? '').toUpperCase();
+    if (key == LogicalKeyboardKey.backspace) {
+      _onDeleteTapped();
+    } else if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      // Une touche maintenue ne valide qu'une fois
+      if (event is KeyDownEvent) _onEnterTapped();
+    } else if (RegExp(r'^[A-Z]$').hasMatch(letter)) {
+      if (event is KeyDownEvent) _onKeyTapped(letter);
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
   }
 
   // Logique pour taper une lettre

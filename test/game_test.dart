@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wordle/wordle/wordle.dart';
 
@@ -68,6 +69,98 @@ void main() {
     );
 
     expect(logs.where((line) => line.toUpperCase().contains('BARBE')), isEmpty);
+  });
+
+  testWidgets("le clavier de l'ordinateur écrit, efface et valide",
+      (tester) async {
+    await _pumpGame(tester, 'BARBE');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit2, character: 'é');
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    expect(_rows(tester).first, 'VER');
+
+    // ENTER ne fait rien tant que le mot est incomplet.
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    // Les touches sont ignorées pendant l'animation.
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.pump();
+    expect(_rows(tester), ['VERBE', 'S', '', '', '', '']);
+  });
+
+  testWidgets('les raccourcis comme Ctrl+R ne tapent pas de lettre',
+      (tester) async {
+    await _pumpGame(tester, 'BARBE');
+
+    for (final modifier in [
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.altLeft,
+      LogicalKeyboardKey.metaLeft,
+    ]) {
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+      await tester.sendKeyUpEvent(modifier);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
+    await tester.pump();
+
+    expect(_rows(tester).first, 'E');
+  });
+
+  testWidgets("une lettre maintenue ne s'écrit qu'une fois", (tester) async {
+    await _pumpGame(tester, 'BARBE');
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyA);
+    await tester.pump();
+
+    expect(_rows(tester).first, 'A');
+  });
+
+  testWidgets('Tab passe de DEL à Q sans arrêt invisible', (tester) async {
+    await _pumpGame(tester, 'BARBE');
+
+    // 28 touches, puis retour à la première.
+    for (var i = 0; i < 29; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+
+    expect(_rows(tester).first, 'Q');
+  });
+
+  testWidgets("le clavier de l'ordinateur suit la souris et la fin de partie",
+      (tester) async {
+    await _pumpGame(tester, 'BARBE');
+
+    // Entrée valide le mot, sans rejouer la dernière touche cliquée.
+    await _type(tester, 'BARBE');
+    await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(find.text('Félicitations !'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await _newGame(tester);
+    expect(_rows(tester).first, '');
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.pump();
+    expect(_rows(tester).first, 'S');
   });
 
   testWidgets('un mot accepté fait passer à la ligne suivante', (tester) async {
