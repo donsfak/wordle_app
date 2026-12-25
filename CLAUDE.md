@@ -1,0 +1,34 @@
+# wordle_app
+
+Wordle en français, en Flutter : mots de 5 lettres, 6 essais. Interface en français.
+
+## Commandes
+`flutter` est dans `~/development/flutter/bin`. S'il est introuvable :
+`export PATH="$PATH:$HOME/development/flutter/bin"`.
+
+- Dépendances : `flutter pub get`
+- Analyse : `flutter analyze` (renvoie 1 même pour de simples « info »)
+- Tests : `flutter test`, ou `flutter test test/<fichier>_test.dart`
+- Format : `dart format lib test`, après `flutter pub get` (sinon tout est reformaté)
+- Lancer : `flutter run -d linux`
+- Build web : `flutter build web`
+
+Avec Flutter 3.50, ces commandes `flutter` peuvent modifier `pubspec.lock` et
+`analysis_options.yaml`. Ne mélange pas ces changements à un autre commit.
+
+## État connu (à retirer une fois corrigé)
+- `flutter build apk --debug` échoue : Gradle 8.11, Flutter exige 9.3.1 ou plus.
+- `test/widget_test.dart` échoue : c'est le test du compteur du modèle Flutter.
+
+## Architecture
+- `lib/wordle/views/wordle_screen.dart` : état et logique de la partie.
+- `lib/wordList.dart` : seule liste utilisée, pour tirer la solution et valider
+  les essais. `lib/wordle/data/word_list.dart` (anglais) n'est pas utilisé.
+- Les couleurs des tuiles et des touches dépendent de `LetterStatus` et du thème.
+  Elles sont définies dans `lib/app/app_colors.dart`.
+
+## Règles du jeu
+- Les accents sont ignorés : É se joue E. Le clavier n'a pas de touche accentuée.
+- Compare toujours des mots sans accents, pour la validation, les couleurs et le
+  clavier. `toUpperCase()` ne suffit pas : il donne É, pas E.
+- Tout mot de `wordList.dart` a exactement 5 lettres.
