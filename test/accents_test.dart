@@ -21,7 +21,7 @@ void main() {
       await tester.pump();
     }
     expect(find.text('Mot non présent dans la liste !'), findsNothing);
-    // Laisse finir les délais de l'animation de retournement (6 x 250 ms).
+    // Laisse finir les délais de l'animation de retournement (5 x 250 ms + 600 ms).
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
