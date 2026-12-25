@@ -15,7 +15,11 @@ final List<String> wordList = WordList.map(removeAccents).toSet().toList();
 enum GameStatus { playing, submitting, lost, won }
 
 class WordleScreen extends StatefulWidget {
-  const WordleScreen({super.key});
+  const WordleScreen({super.key, this.solution})
+      : assert(solution == null || solution.length == 5);
+
+  /// Impose la solution, pour les tests. Tirée au hasard si elle est absente.
+  final String? solution;
 
   @override
   State<WordleScreen> createState() => _WordleScreenState();
@@ -80,7 +84,8 @@ class _WordleScreenState extends State<WordleScreen>
     // Sélectionne un mot aléatoire depuis la liste
     final random = Random();
     final randomIndex = random.nextInt(wordList.length);
-    _solution = Word.fromString(wordList[randomIndex].toUpperCase());
+    final solution = widget.solution ?? wordList[randomIndex];
+    _solution = Word.fromString(removeAccents(solution).toUpperCase());
     // Assurez-vous que le mot solution a 5 lettres (important si wordList est modifiée par erreur)
     if (_solution.letters.length != 5) {
       print(
