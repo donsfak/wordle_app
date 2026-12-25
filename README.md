@@ -67,3 +67,7 @@ flutter analyze
 | `test/` | Tests du jeu |
 
 Pour ajouter un mot, écris-le dans `lib/wordList.dart`, avec exactement 5 lettres. Les accents sont acceptés, mais pas œ, æ, le trait d'union ni l'apostrophe. Lance ensuite `flutter test`.
+
+## Licence
+
+Ce projet est sous [licence MIT](LICENSE).
