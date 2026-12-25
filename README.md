@@ -17,7 +17,7 @@ Compose un mot de 5 lettres avec le clavier affiché à l'écran, puis valide av
 Bon à savoir :
 
 - **Les accents sont ignorés** : É se joue E, et « degré » s'écrit DEGRE.
-- Un mot absent de la liste (environ 370 mots) est refusé, sans faire perdre d'essai.
+- Un mot absent de la liste (environ 360 mots) est refusé, sans faire perdre d'essai.
 - Le thème clair ou sombre suit celui de l'appareil.
 
 ## Lancer le jeu

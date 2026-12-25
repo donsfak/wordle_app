@@ -154,7 +154,6 @@ const List<String> WordList = [
   'meurt', // verbe mourir
   'micro',
   'mieux',
-  'milou', // Nom propre, ok?
   'mince',
   'mitra', // Nom propre, ok?
   'moins',
@@ -213,7 +212,6 @@ const List<String> WordList = [
   'poser',
   'poste',
   'poule',
-  'pourt', // (ancien?)
   'prend', // verbe prendre
   'prête',
   'prime',
@@ -316,13 +314,11 @@ const List<String> WordList = [
   'tiens', // verbe tenir
   'tiers',
   'tigre',
-  'timbr', // (racine)
   'tirer',
   'titre',
   'toile',
   'tombe',
   'total',
-  'touch', // verbe toucher
   'trace',
   'train',
   'trais', // verbe traire
