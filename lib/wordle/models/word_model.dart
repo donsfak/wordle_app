@@ -21,7 +21,7 @@ class Word extends Equatable {
   }
 
   void removeLetter() {
-    final recentLetterIndex = letters.indexWhere((e) => e.val.isNotEmpty);
+    final recentLetterIndex = letters.lastIndexWhere((e) => e.val.isNotEmpty);
     if (recentLetterIndex != -1) {
       letters[recentLetterIndex] = Letter.empty();
     }
