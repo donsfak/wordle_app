@@ -1,3 +1,4 @@
+import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wordle/wordle/wordle.dart';
@@ -16,7 +17,7 @@ Future<void> _type(WidgetTester tester, String letters) async {
   await tester.pump();
 }
 
-/// Joue [word] et attend la fin de l'animation (6 x 250 ms).
+/// Joue [word] et attend la fin de l'animation (5 x 250 ms + 600 ms).
 Future<void> _play(WidgetTester tester, String word) async {
   await _type(tester, word);
   await tester.tap(find.text('ENTER'));
@@ -35,6 +36,15 @@ Map<String, LetterStatus> _keys(WidgetTester tester) => {
       for (final l in tester.widget<Keyboard>(find.byType(Keyboard)).letters)
         l.val: l.status,
     };
+
+/// Nombre de cartes retournées sur chaque ligne.
+List<int> _flipped(WidgetTester tester) {
+  final cards = tester.stateList<FlipCardState>(find.byType(FlipCard)).toList();
+  return [
+    for (var row = 0; row < 6; row++)
+      cards.skip(row * 5).take(5).where((c) => !c.isFront).length,
+  ];
+}
 
 Future<void> _newGame(WidgetTester tester) async {
   await tester.tap(find.text('NOUVELLE PARTIE'));
@@ -105,5 +115,47 @@ void main() {
     }
     expect(find.text('Félicitations !'), findsOneWidget);
     expect(find.text('Dommage !'), findsNothing);
+  });
+
+  testWidgets('seules les cartes jouées se retournent, à chaque partie',
+      (tester) async {
+    await _pumpGame(tester, 'BARBE');
+
+    for (var game = 1; game <= 2; game++) {
+      expect(_flipped(tester), [0, 0, 0, 0, 0, 0], reason: 'partie $game');
+      await _play(tester, 'SELON');
+      expect(_flipped(tester), [5, 0, 0, 0, 0, 0], reason: 'partie $game');
+      await _play(tester, 'BARBE');
+      expect(_flipped(tester), [5, 5, 0, 0, 0, 0], reason: 'partie $game');
+      await _newGame(tester);
+    }
+  });
+
+  testWidgets('les cartes se retournent une par une, avant le message de fin',
+      (tester) async {
+    await _pumpGame(tester, 'BARBE');
+
+    await _type(tester, 'BARBE');
+    await tester.tap(find.text('ENTER'));
+    final steps = <int>{};
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      steps.add(_flipped(tester).first);
+      if (find.byType(AlertDialog).evaluate().isNotEmpty) break;
+    }
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(steps.toList(), [0, 1, 2, 3, 4, 5]);
+  });
+
+  testWidgets("fermer l'écran pendant l'animation ne plante pas",
+      (tester) async {
+    await _pumpGame(tester, 'BARBE');
+
+    await _type(tester, 'SELON');
+    await tester.tap(find.text('ENTER'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.takeException(), isNull);
   });
 }

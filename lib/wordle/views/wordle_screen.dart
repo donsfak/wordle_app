@@ -220,13 +220,15 @@ class _WordleScreenState extends State<WordleScreen>
           const Duration(milliseconds: 250)); // Délai entre chaque flip
       // Vérifier si la clé existe et si la carte n'est pas déjà retournée (frontside)
       if (_flipCardKeys[_currentWordIndex][i].currentState != null &&
-          !_flipCardKeys[_currentWordIndex][i].currentState!.isFront) {
+          _flipCardKeys[_currentWordIndex][i].currentState!.isFront) {
         _flipCardKeys[_currentWordIndex][i].currentState?.toggleCard();
       }
     }
 
     // Attendre la fin des animations de flip avant de vérifier la victoire/défaite
-    await Future.delayed(const Duration(milliseconds: 250));
+    // (rotation de 500 ms, plus une marge : FlipCard.toggleCard ne s'attend pas)
+    await Future.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return; // Écran fermé pendant l'animation
 
     _checkIfWinOrLoss();
   }
@@ -317,7 +319,7 @@ class _WordleScreenState extends State<WordleScreen>
         for (int j = 0; j < 5; j++) {
           // Vérifier si la carte est retournée (backside visible) et la remettre à l'endroit
           if (_flipCardKeys[i][j].currentState != null &&
-              _flipCardKeys[i][j].currentState!.isFront) {
+              !_flipCardKeys[i][j].currentState!.isFront) {
             _flipCardKeys[i][j].currentState?.toggleCard();
           }
         }
