@@ -6,11 +6,18 @@ import 'package:flutter/services.dart';
 import 'package:flip_card/flip_card.dart';
 import 'package:wordle/wordList.dart';
 import 'package:wordle/wordle/data/accents.dart';
+import 'package:wordle/wordle/data/accepted_words.dart';
 import 'package:wordle/wordle/wordle.dart';
 
 // Le clavier n'a pas d'accents : É se joue E.
 // Le Set retire les doublons (tache/tâche).
 final List<String> wordList = WordList.map(removeAccents).toSet().toList();
+
+// Par sécurité, une solution reste jouable même si elle manque à acceptedWords.
+final Set<String> acceptedGuesses = {...acceptedWords, ...wordList};
+
+/// Tire une solution parmi les mots connus, pas parmi tous les essais acceptés.
+String pickSolution(Random random) => wordList[random.nextInt(wordList.length)];
 
 // Énumérons le statut du jeu
 enum GameStatus { playing, submitting, lost, won }
@@ -83,9 +90,7 @@ class _WordleScreenState extends State<WordleScreen>
       return;
     }
     // Sélectionne un mot aléatoire depuis la liste
-    final random = Random();
-    final randomIndex = random.nextInt(wordList.length);
-    final solution = widget.solution ?? wordList[randomIndex];
+    final solution = widget.solution ?? pickSolution(Random());
     _solution = Word.fromString(removeAccents(solution).toUpperCase());
     // Assurez-vous que le mot solution a 5 lettres (important si wordList est modifiée par erreur)
     if (_solution.letters.length != 5) {
@@ -201,9 +206,8 @@ class _WordleScreenState extends State<WordleScreen>
       return;
     }
 
-    // CORRIGÉ : Mis en commentaire la vérification incorrecte de la liste de mots
-    // // Vérifier si le mot est dans la liste (simplifié ici, devrait vérifier une liste plus large)
-    if (!wordList
+    // Liste plus large que celle des solutions
+    if (!acceptedGuesses
         .contains(_board[_currentWordIndex].wordString.toLowerCase())) {
       _showSnackBar('Mot non présent dans la liste !');
       //   // Déclencher l'animation Shake ici !

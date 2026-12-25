@@ -84,6 +84,24 @@ void main() {
     expect(_board(tester).first.wordString, 'ABZZX');
   });
 
+  testWidgets('accepte un mot courant absent des solutions', (tester) async {
+    expect(wordList, isNot(contains('chats')));
+    await _pumpApp(tester);
+
+    await _type(tester, 'CHATS');
+    await tester.tap(find.text('ENTRER'));
+    await tester.pump();
+    expect(find.text(_unknownWord), findsNothing);
+    // Le mot est évalué : ses lettres ont un statut
+    expect(_board(tester).first.letters.map((l) => l.status),
+        everyElement(isNot(LetterStatus.initial)));
+
+    // Laisse finir les délais du retournement (5 x 250 ms + 600 ms)
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+  });
+
   testWidgets('refuse un mot inconnu et le laisse modifiable', (tester) async {
     await _pumpApp(tester);
 
