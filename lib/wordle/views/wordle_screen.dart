@@ -179,25 +179,10 @@ class _WordleScreenState extends State<WordleScreen>
     });
 
     final Word currentWord = _board[_currentWordIndex];
-    final Word solution = _solution;
-    final List<Letter> updatedLetters =
-        List.from(currentWord.letters); // Copie modifiable
+    final List<Letter> updatedLetters = currentWord.evaluate(_solution).letters;
 
-    // Comparaison lettre par lettre (boucle sur 5 lettres)
     for (int i = 0; i < 5; i++) {
-      // Assurez-vous que currentWord et solution ont 5 lettres
       final Letter currentLetter = currentWord.letters[i];
-      final String solutionLetter = solution.letters[i].val;
-
-      if (currentLetter.val == solutionLetter) {
-        updatedLetters[i] =
-            currentLetter.copyWith(status: LetterStatus.correct);
-      } else if (solution.letters.any((l) => l.val == currentLetter.val)) {
-        updatedLetters[i] = currentLetter.copyWith(status: LetterStatus.inWord);
-      } else {
-        updatedLetters[i] =
-            currentLetter.copyWith(status: LetterStatus.notInWord);
-      }
 
       // Mettre à jour l'état du clavier
       final keyboardLetter = _keyboardLetters.firstWhere(

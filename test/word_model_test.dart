@@ -25,4 +25,36 @@ void main() {
       expect(word.letters.length, 5);
     });
   });
+
+  group('evaluate', () {
+    // V = bien placée, J = mal placée, G = absente.
+    const cases = [
+      ('ECOLE', 'BARBE', 'GGGGV'), // le seul E est déjà trouvé
+      ('ELLES', 'BARBE', 'JGGGG'), // un seul des deux E est signalé
+      ('ECOLE', 'MELEE', 'JGGJV'), // la solution a assez de E pour les deux
+      ('ECOLE', 'ECOLE', 'VVVVV'),
+      ('FINIR', 'BARBE', 'GGGGJ'),
+    ];
+    const symbols = {
+      LetterStatus.correct: 'V',
+      LetterStatus.inWord: 'J',
+      LetterStatus.notInWord: 'G',
+    };
+
+    for (final (guess, solution, expected) in cases) {
+      test('$guess pour $solution donne $expected', () {
+        final word = _wordWith(guess);
+        final result = word.evaluate(Word.fromString(solution));
+        expect(result.letters.map((l) => symbols[l.status]).join(), expected);
+        expect(result.wordString, guess);
+        expect(word, _wordWith(guess), reason: 'le mot saisi est inchangé');
+      });
+    }
+
+    test('ignore les statuts d\'une évaluation précédente', () {
+      final barbe = Word.fromString('BARBE');
+      final word = _wordWith('ECOLE');
+      expect(word.evaluate(word).evaluate(barbe), word.evaluate(barbe));
+    });
+  });
 }
