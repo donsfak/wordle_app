@@ -27,6 +27,29 @@ class Word extends Equatable {
     }
   }
 
+  /// Renvoie ce mot avec le statut de chaque lettre par rapport à [solution].
+  ///
+  /// Une lettre n'est signalée qu'autant de fois qu'elle figure dans la
+  /// solution. Les lettres bien placées sont comptées en premier.
+  Word evaluate(Word solution) {
+    final result = List.of(letters);
+    final remaining = solution.letters.map((l) => l.val).toList();
+
+    for (int i = 0; i < result.length; i++) {
+      if (result[i].val == solution.letters[i].val) {
+        result[i] = result[i].copyWith(status: LetterStatus.correct);
+        remaining.remove(result[i].val);
+      }
+    }
+    for (int i = 0; i < result.length; i++) {
+      if (result[i].val == solution.letters[i].val) continue;
+      final found = remaining.remove(result[i].val);
+      result[i] = result[i].copyWith(
+          status: found ? LetterStatus.inWord : LetterStatus.notInWord);
+    }
+    return Word(letters: result);
+  }
+
   @override
   List<Object?> get props => [letters];
 }
