@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +54,22 @@ Future<void> _newGame(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets("la solution n'est pas écrite dans la console", (tester) async {
+    final logs = <String>[];
+    await runZoned(
+      () async {
+        await _pumpGame(tester, 'BARBE');
+        await _play(tester, 'BARBE');
+        await _newGame(tester);
+      },
+      zoneSpecification: ZoneSpecification(
+        print: (self, parent, zone, line) => logs.add(line),
+      ),
+    );
+
+    expect(logs.where((line) => line.toUpperCase().contains('BARBE')), isEmpty);
+  });
+
   testWidgets('un mot accepté fait passer à la ligne suivante', (tester) async {
     await _pumpGame(tester, 'BARBE');
 
