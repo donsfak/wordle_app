@@ -93,7 +93,7 @@ class Keyboard extends StatelessWidget {
                             style: theme.elevatedButtonTheme.style?.copyWith(
                               padding: MaterialStateProperty.all(
                                   const EdgeInsets.symmetric(
-                                      horizontal: 8,
+                                      horizontal: 4,
                                       vertical: 14)), // Padding interne ajusté
                               backgroundColor: MaterialStateProperty.all(
                                   keyColor), // Peut-être une couleur spéciale pour ENTER?
@@ -101,7 +101,9 @@ class Keyboard extends StatelessWidget {
                                   MaterialStateProperty.all(keyTextColor),
                             ),
                             onPressed: onEnterTapped,
-                            child: const Text('ENTER'),
+                            // Réduit le texte au lieu de le couper en deux lignes
+                            child: const FittedBox(
+                                fit: BoxFit.scaleDown, child: Text('ENTER')),
                           ),
                         );
                         // Pour ENTER, utiliser Expanded pourrait être mieux pour prendre plus de place
