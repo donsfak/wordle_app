@@ -1,32 +1,71 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-// ignore_for_file: unused_import
-
+import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wordle/app/app.dart';
-import 'package:wordle/main.dart';
+import 'package:wordle/wordle/wordle.dart';
+
+const _unknownWord = 'Mot non présent dans la liste !';
+
+Future<void> _pumpApp(WidgetTester tester) async {
+  // Taille d'un téléphone : la fenêtre de test par défaut (800x600) est trop
+  // basse pour la grille et le clavier.
+  tester.view.physicalSize = const Size(412, 915);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(const App());
+}
+
+Future<void> _type(WidgetTester tester, String letters) async {
+  for (final letter in letters.split('')) {
+    await tester.tap(find.widgetWithText(ElevatedButton, letter));
+  }
+  await tester.pump();
+}
+
+List<Word> _board(WidgetTester tester) =>
+    tester.widget<Board>(find.byType(Board)).board;
+
+Finder _onBoard(String letter) =>
+    find.descendant(of: find.byType(Board), matching: find.text(letter));
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const App());
+  testWidgets('affiche une grille vide de 6 x 5 et le clavier', (tester) async {
+    await _pumpApp(tester);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('WORDLE'), findsOneWidget);
+    expect(find.byType(FlipCard), findsNWidgets(30));
+    // 26 lettres, ENTER et DEL.
+    expect(find.byType(ElevatedButton), findsNWidgets(28));
+    expect(_board(tester).map((w) => w.letters.length), List.filled(6, 5));
+    expect(_board(tester).map((w) => w.wordString), everyElement(isEmpty));
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('les touches écrivent dans la grille et DEL efface',
+      (tester) async {
+    await _pumpApp(tester);
+
+    await _type(tester, 'AB');
+    expect(_onBoard('A'), findsWidgets);
+    expect(_onBoard('B'), findsWidgets);
+    expect(_board(tester).first.wordString, 'AB');
+
+    await tester.tap(find.byIcon(Icons.backspace_outlined));
     await tester.pump();
+    expect(_onBoard('A'), findsWidgets);
+    expect(_onBoard('B'), findsNothing);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('refuse un mot inconnu et le laisse modifiable', (tester) async {
+    await _pumpApp(tester);
+
+    await _type(tester, 'ABZZX');
+    await tester.tap(find.text('ENTER'));
+    await tester.pump();
+    expect(find.text(_unknownWord), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.backspace_outlined));
+    await tester.pump();
+    expect(_onBoard('X'), findsNothing);
+    expect(_onBoard('Z'), findsWidgets);
   });
 }

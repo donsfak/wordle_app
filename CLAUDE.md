@@ -19,7 +19,6 @@ Avec Flutter 3.50, ces commandes `flutter` peuvent modifier `pubspec.lock` et
 
 ## État connu (à retirer une fois corrigé)
 - `flutter build apk --debug` échoue : Gradle 8.11, Flutter exige 9.3.1 ou plus.
-- `test/widget_test.dart` échoue : c'est le test du compteur du modèle Flutter.
 - 7 mots de `wordList.dart` ont 6 lettres ; ils sont écartés au tirage.
 
 ## Architecture
