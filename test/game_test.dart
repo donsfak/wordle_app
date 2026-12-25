@@ -49,6 +49,14 @@ List<int> _flipped(WidgetTester tester) {
   ];
 }
 
+/// Nombre de cartes de la première ligne dont la face visible est colorée.
+int _colored(WidgetTester tester) => tester
+    .stateList<FlipCardState>(find.byType(FlipCard))
+    .take(5)
+    .map((c) => (c.isFront ? c.widget.front : c.widget.back) as BoardTile)
+    .where((tile) => tile.letter.status != LetterStatus.initial)
+    .length;
+
 Future<void> _newGame(WidgetTester tester) async {
   await tester.tap(find.text('NOUVELLE PARTIE'));
   await tester.pumpAndSettle();
@@ -256,6 +264,26 @@ void main() {
     }
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(steps.toList(), [0, 1, 2, 3, 4, 5]);
+  });
+
+  testWidgets("les couleurs n'apparaissent qu'avec le retournement",
+      (tester) async {
+    await _pumpGame(tester, 'BARBE');
+
+    await _type(tester, 'VERBE');
+    await tester.tap(find.text('ENTRER'));
+    // La cinquième carte finit de tourner à 1 750 ms (5 x 250 ms + 500 ms).
+    for (var i = 0; i < 36; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(_colored(tester), _flipped(tester).first, reason: 'étape $i');
+      expect(_keys(tester), isEmpty, reason: 'étape $i');
+    }
+    expect(_flipped(tester).first, 5);
+
+    // Le clavier se colore une fois toutes les cartes retournées.
+    await tester.pump(const Duration(milliseconds: 750));
+    expect(_keys(tester)['V'], LetterStatus.notInWord);
+    expect(_keys(tester)['B'], LetterStatus.correct);
   });
 
   testWidgets("fermer l'écran pendant l'animation ne plante pas",

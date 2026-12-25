@@ -219,6 +219,28 @@ class _WordleScreenState extends State<WordleScreen>
     final Word currentWord = _board[_currentWordIndex];
     final List<Letter> updatedLetters = currentWord.evaluate(_solution).letters;
 
+    // Mettre à jour le board avec les statuts corrigés AVANT l'animation
+    setState(() {
+      _board[_currentWordIndex] = Word(letters: updatedLetters);
+    });
+
+    // Animation de Flip : retourner les cartes une par une avec un délai (boucle sur 5 lettres)
+    for (int i = 0; i < 5; i++) {
+      await Future.delayed(
+          const Duration(milliseconds: 250)); // Délai entre chaque flip
+      // Vérifier si la clé existe et si la carte n'est pas déjà retournée (frontside)
+      if (_flipCardKeys[_currentWordIndex][i].currentState != null &&
+          _flipCardKeys[_currentWordIndex][i].currentState!.isFront) {
+        _flipCardKeys[_currentWordIndex][i].currentState?.toggleCard();
+      }
+    }
+
+    // Attendre la fin des animations de flip avant de vérifier la victoire/défaite
+    // (rotation de 500 ms, plus une marge : FlipCard.toggleCard ne s'attend pas)
+    await Future.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return; // Écran fermé pendant l'animation
+
+    // Après l'animation, sinon le clavier dévoile le résultat avant les cartes
     for (int i = 0; i < 5; i++) {
       final Letter currentLetter = currentWord.letters[i];
 
@@ -242,27 +264,6 @@ class _WordleScreenState extends State<WordleScreen>
         _keyboardLetters.add(updatedLetters[i]); // status = notInWord
       }
     }
-
-    // Mettre à jour le board avec les statuts corrigés AVANT l'animation
-    setState(() {
-      _board[_currentWordIndex] = Word(letters: updatedLetters);
-    });
-
-    // Animation de Flip : retourner les cartes une par une avec un délai (boucle sur 5 lettres)
-    for (int i = 0; i < 5; i++) {
-      await Future.delayed(
-          const Duration(milliseconds: 250)); // Délai entre chaque flip
-      // Vérifier si la clé existe et si la carte n'est pas déjà retournée (frontside)
-      if (_flipCardKeys[_currentWordIndex][i].currentState != null &&
-          _flipCardKeys[_currentWordIndex][i].currentState!.isFront) {
-        _flipCardKeys[_currentWordIndex][i].currentState?.toggleCard();
-      }
-    }
-
-    // Attendre la fin des animations de flip avant de vérifier la victoire/défaite
-    // (rotation de 500 ms, plus une marge : FlipCard.toggleCard ne s'attend pas)
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (!mounted) return; // Écran fermé pendant l'animation
 
     _checkIfWinOrLoss();
   }
