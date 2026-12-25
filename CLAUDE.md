@@ -13,12 +13,12 @@ Wordle en français, en Flutter : mots de 5 lettres, 6 essais. Interface en fran
   fichiers déjà formatés sont modifiés)
 - Lancer : `flutter run -d linux`
 - Build web : `flutter build web`
+- Build Android : `flutter build apk --debug`
 
 Avec Flutter 3.50, ces commandes `flutter` peuvent modifier `pubspec.lock` et
 `analysis_options.yaml`. Ne mélange pas ces changements à un autre commit.
 
 ## État connu (à retirer une fois corrigé)
-- `flutter build apk --debug` échoue : Gradle 8.11, Flutter exige 9.3.1 ou plus.
 - 7 mots de `wordList.dart` ont 6 lettres ; ils sont écartés au tirage.
 
 ## Architecture
