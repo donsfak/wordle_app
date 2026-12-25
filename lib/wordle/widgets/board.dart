@@ -33,9 +33,10 @@ class Board extends StatelessWidget {
               key: flipCardState[i][j], // Correction ici
               flipOnTouch: false,
               direction: FlipDirection.VERTICAL,
+              // Neutre : la couleur n'apparaît qu'une fois la carte retournée
               front: BoardTile(
-                letter: letter,
-              ), // Utilisation directe de letter
+                letter: letter.copyWith(status: LetterStatus.initial),
+              ),
               back: BoardTile(letter: letter),
             );
           }).toList(),
