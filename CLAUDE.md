@@ -7,7 +7,8 @@ Wordle en français, en Flutter : mots de 5 lettres, 6 essais. Interface en fran
 `export PATH="$PATH:$HOME/development/flutter/bin"`.
 
 - Dépendances : `flutter pub get`
-- Analyse : `flutter analyze` (renvoie 1 même pour de simples « info »)
+- Analyse : `flutter analyze --no-fatal-infos` (sans l'option, de simples
+  « info » font renvoyer 1)
 - Tests : `flutter test`, ou `flutter test test/<fichier>_test.dart`
 - Format : `dart format lib test`, après `flutter pub get` (sinon des
   fichiers déjà formatés sont modifiés)
@@ -17,6 +18,14 @@ Wordle en français, en Flutter : mots de 5 lettres, 6 essais. Interface en fran
 
 Avec Flutter 3.50, ces commandes `flutter` peuvent modifier `pubspec.lock` et
 `analysis_options.yaml`. Ne mélange pas ces changements à un autre commit.
+
+## CI
+`.github/workflows/ci.yml` lance `flutter pub get`, l'analyse et les tests
+ci-dessus sur chaque PR, avec Flutter 3.50.4. Les « info », même
+nouvelles, ne bloquent pas ; un warning, une erreur ou un test en échec bloque.
+
+Si une commande change ici, change-la aussi dans le workflow. Quand tu changes de
+version de Flutter, mets à jour `flutter-version` dans le workflow.
 
 ## Architecture
 - `lib/wordle/views/wordle_screen.dart` : état et logique de la partie.
