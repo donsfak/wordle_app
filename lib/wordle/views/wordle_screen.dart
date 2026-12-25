@@ -94,7 +94,6 @@ class _WordleScreenState extends State<WordleScreen>
       _initializeGame();
       return;
     }
-    print('Solution: ${_solution.wordString}'); // Pour le debug
   }
 
   @override
