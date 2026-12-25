@@ -8,7 +8,7 @@ Un Wordle en français, écrit en Flutter : trouve un mot de 5 lettres en 6 essa
 
 ## Règles du jeu
 
-Compose un mot de 5 lettres avec le clavier affiché à l'écran, puis valide avec ENTER. Le clavier de l'ordinateur n'est pas pris en charge. Chaque lettre prend une couleur :
+Compose un mot de 5 lettres avec le clavier affiché à l'écran ou celui de l'ordinateur, puis valide avec ENTER. Chaque lettre prend une couleur :
 
 - **Vert** : la lettre est à la bonne place.
 - **Jaune** : la lettre est dans le mot, mais à une autre place.
