@@ -18,9 +18,6 @@ Wordle en français, en Flutter : mots de 5 lettres, 6 essais. Interface en fran
 Avec Flutter 3.50, ces commandes `flutter` peuvent modifier `pubspec.lock` et
 `analysis_options.yaml`. Ne mélange pas ces changements à un autre commit.
 
-## État connu (à retirer une fois corrigé)
-- 7 mots de `wordList.dart` ont 6 lettres ; ils sont écartés au tirage.
-
 ## Architecture
 - `lib/wordle/views/wordle_screen.dart` : état et logique de la partie.
 - `lib/wordList.dart` : seule liste utilisée, pour tirer la solution et valider

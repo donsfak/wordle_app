@@ -10,6 +10,10 @@ void main() {
     expect(wordList, containsAll(['ecole', 'recue', 'voila', 'prete']));
   });
 
+  test('tous les mots de la liste ont 5 lettres', () {
+    expect(wordList.where((w) => w.length != 5), isEmpty);
+  });
+
   testWidgets('ECOLE est accepté pour école', (tester) async {
     tester.view.physicalSize = const Size(1000, 1400);
     tester.view.devicePixelRatio = 1;
