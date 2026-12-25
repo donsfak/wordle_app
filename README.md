@@ -68,9 +68,9 @@ flutter analyze
 | `lib/app/` | Thèmes et couleurs |
 | `test/` | Tests du jeu |
 
-Pour ajouter une solution, écris-la dans `lib/wordList.dart`, avec exactement 5 lettres. Les accents sont acceptés, mais pas œ, æ, le trait d'union ni l'apostrophe. Lance ensuite `flutter test`. Une solution est toujours acceptée comme essai.
+Pour ajouter une solution, écris-la dans `lib/wordList.dart`, avec exactement 5 lettres. Les accents sont acceptés, mais pas œ, æ, le trait d'union ni l'apostrophe. Lance ensuite `flutter test`. Un test vérifie que chaque solution figure aussi dans la liste des essais.
 
-La liste des essais vient du dictionnaire Hunspell français. Pour la régénérer, installe le paquet `hunspell-fr-classical` (Debian, Ubuntu), puis lance :
+La liste des essais vient du dictionnaire Hunspell français, sans les insultes racistes et homophobes listées dans le script. Pour la régénérer, installe le paquet `hunspell-fr-classical` (Debian, Ubuntu), puis lance :
 
 ```bash
 dart run tool/generate_accepted_words.dart

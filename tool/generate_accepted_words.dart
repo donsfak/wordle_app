@@ -15,6 +15,16 @@ const _output = 'lib/wordle/data/accepted_words.dart';
 const _needAffix = '()'; // forme qui n'existe pas seule
 const _forbidden = '{}';
 
+// Insultes racistes et homophobes, sans accents, refusées comme essais. Les mots
+// qui ont aussi un sens courant (raton, melon, tante) restent acceptés.
+const _excluded = {
+  'bicot', // Maghrébins
+  'boche', 'fritz', // Allemands
+  'negre', 'negro', // personnes noires
+  'pedes', // homosexuels
+  'rital', // Italiens
+};
+
 class _Affix {
   _Affix(this.isPrefix, this.strip, this.add, this.flags, String condition)
       : condition = RegExp(isPrefix ? '^(?:$condition)' : '(?:$condition)\$');
@@ -89,6 +99,7 @@ void main(List<String> args) {
       .map((w) => removeAccents(w.replaceAll('œ', 'oe').replaceAll('æ', 'ae')))
       .where(RegExp(r'^[a-z]{5}$').hasMatch)
       .toSet()
+      .difference(_excluded)
       .toList()
     ..sort();
   if (words.isEmpty) throw StateError('Aucun mot trouvé dans $folder');
