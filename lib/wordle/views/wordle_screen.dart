@@ -155,11 +155,10 @@ class _WordleScreenState extends State<WordleScreen>
 
   // Logique pour soumettre un mot
   Future<void> _onEnterTapped() async {
-    // Ne rien faire si le jeu n'est pas en cours ou si le mot n'est pas complet (5 lettres)
+    // Ne rien faire si le jeu n'est pas en cours ou si le mot n'est pas complet.
+    // letters contient toujours 5 cases, même vides : on compte donc wordString.
     if (_gameStatus != GameStatus.playing ||
-            _board[_currentWordIndex].letters.length !=
-                5 // Vérifie explicitement 5 lettres
-        ) {
+        _board[_currentWordIndex].wordString.length != 5) {
       return;
     }
 

@@ -55,6 +55,22 @@ void main() {
     expect(_onBoard('B'), findsNothing);
   });
 
+  testWidgets('ENTER ne fait rien sur un mot incomplet', (tester) async {
+    await _pumpApp(tester);
+
+    for (final letters in ['', 'ABZZ']) {
+      await _type(tester, letters);
+      await tester.tap(find.text('ENTER'));
+      await tester.pump();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(_board(tester).first.wordString, letters);
+    }
+
+    // La saisie continue normalement.
+    await _type(tester, 'X');
+    expect(_board(tester).first.wordString, 'ABZZX');
+  });
+
   testWidgets('refuse un mot inconnu et le laisse modifiable', (tester) async {
     await _pumpApp(tester);
 
