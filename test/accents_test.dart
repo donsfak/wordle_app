@@ -20,7 +20,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const App());
 
-    for (final key in ['E', 'C', 'O', 'L', 'E', 'ENTER']) {
+    for (final key in ['E', 'C', 'O', 'L', 'E', 'ENTRER']) {
       await tester.tap(find.widgetWithText(ElevatedButton, key));
       await tester.pump();
     }
