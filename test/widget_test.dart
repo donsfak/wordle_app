@@ -40,6 +40,19 @@ void main() {
     expect(_board(tester).map((w) => w.wordString), everyElement(isEmpty));
   });
 
+  testWidgets('ENTER tient sur une ligne, même sur un petit téléphone',
+      (tester) async {
+    await _pumpApp(tester);
+
+    for (final width in [412.0, 360.0, 320.0]) {
+      tester.view.physicalSize = Size(width, 915);
+      await tester.pump();
+      expect(tester.getSize(find.text('ENTER')).height,
+          tester.getSize(find.text('Q')).height,
+          reason: 'largeur $width');
+    }
+  });
+
   testWidgets('les touches écrivent dans la grille et DEL efface',
       (tester) async {
     await _pumpApp(tester);
