@@ -8,7 +8,7 @@ import 'package:wordle/wordle/models/letter_model.dart';
 const _qwerty = [
   ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-  ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'DEL'],
+  ['ENTRER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'DEL'],
 ];
 
 class Keyboard extends StatelessWidget {
@@ -84,8 +84,8 @@ class Keyboard extends StatelessWidget {
                       Widget
                           keyWidget; // Variable pour stocker le widget bouton+padding
 
-                      // Gérer les touches spéciales ENTER et DEL
-                      if (letter == 'ENTER') {
+                      // Gérer les touches spéciales ENTRER et DEL
+                      if (letter == 'ENTRER') {
                         keyWidget = Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 2.0), // Padding réduit un peu
@@ -96,17 +96,17 @@ class Keyboard extends StatelessWidget {
                                       horizontal: 4,
                                       vertical: 14)), // Padding interne ajusté
                               backgroundColor: MaterialStateProperty.all(
-                                  keyColor), // Peut-être une couleur spéciale pour ENTER?
+                                  keyColor), // Peut-être une couleur spéciale pour ENTRER?
                               foregroundColor:
                                   MaterialStateProperty.all(keyTextColor),
                             ),
                             onPressed: onEnterTapped,
                             // Réduit le texte au lieu de le couper en deux lignes
                             child: const FittedBox(
-                                fit: BoxFit.scaleDown, child: Text('ENTER')),
+                                fit: BoxFit.scaleDown, child: Text('ENTRER')),
                           ),
                         );
-                        // Pour ENTER, utiliser Expanded pourrait être mieux pour prendre plus de place
+                        // Pour ENTRER, utiliser Expanded pourrait être mieux pour prendre plus de place
                         // return Expanded(child: keyWidget);
                         // OU pour Flexible, spécifier un flex plus grand:
                         // return Flexible(flex: 2, child: keyWidget); // Prend plus de place relative
@@ -158,8 +158,8 @@ class Keyboard extends StatelessWidget {
                       }
 
                       // CORRECTION : Envelopper chaque touche dans un Flexible
-                      // Utiliser flex: pour donner plus d'importance à ENTER/DEL si souhaité
-                      if (letter == 'ENTER' || letter == 'DEL') {
+                      // Utiliser flex: pour donner plus d'importance à ENTRER/DEL si souhaité
+                      if (letter == 'ENTRER' || letter == 'DEL') {
                         return Flexible(
                             flex: 3,
                             fit: FlexFit.tight,

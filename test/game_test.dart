@@ -23,7 +23,7 @@ Future<void> _type(WidgetTester tester, String letters) async {
 /// Joue [word] et attend la fin de l'animation (5 x 250 ms + 600 ms).
 Future<void> _play(WidgetTester tester, String word) async {
   await _type(tester, word);
-  await tester.tap(find.text('ENTER'));
+  await tester.tap(find.text('ENTRER'));
   for (var i = 0; i < 8; i++) {
     await tester.pump(const Duration(milliseconds: 250));
   }
@@ -84,7 +84,7 @@ void main() {
     await tester.pump();
     expect(_rows(tester).first, 'VER');
 
-    // ENTER ne fait rien tant que le mot est incomplet.
+    // ENTRER ne fait rien tant que le mot est incomplet.
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
@@ -247,7 +247,7 @@ void main() {
     await _pumpGame(tester, 'BARBE');
 
     await _type(tester, 'BARBE');
-    await tester.tap(find.text('ENTER'));
+    await tester.tap(find.text('ENTRER'));
     final steps = <int>{};
     for (var i = 0; i < 60; i++) {
       await tester.pump(const Duration(milliseconds: 50));
@@ -263,7 +263,7 @@ void main() {
     await _pumpGame(tester, 'BARBE');
 
     await _type(tester, 'SELON');
-    await tester.tap(find.text('ENTER'));
+    await tester.tap(find.text('ENTRER'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));

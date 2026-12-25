@@ -34,20 +34,20 @@ void main() {
 
     expect(find.text('WORDLE'), findsOneWidget);
     expect(find.byType(FlipCard), findsNWidgets(30));
-    // 26 lettres, ENTER et DEL.
+    // 26 lettres, ENTRER et DEL.
     expect(find.byType(ElevatedButton), findsNWidgets(28));
     expect(_board(tester).map((w) => w.letters.length), List.filled(6, 5));
     expect(_board(tester).map((w) => w.wordString), everyElement(isEmpty));
   });
 
-  testWidgets('ENTER tient sur une ligne, même sur un petit téléphone',
+  testWidgets('ENTRER tient sur une ligne, même sur un petit téléphone',
       (tester) async {
     await _pumpApp(tester);
 
     for (final width in [412.0, 360.0, 320.0]) {
       tester.view.physicalSize = Size(width, 915);
       await tester.pump();
-      expect(tester.getSize(find.text('ENTER')).height,
+      expect(tester.getSize(find.text('ENTRER')).height,
           tester.getSize(find.text('Q')).height,
           reason: 'largeur $width');
     }
@@ -68,12 +68,12 @@ void main() {
     expect(_onBoard('B'), findsNothing);
   });
 
-  testWidgets('ENTER ne fait rien sur un mot incomplet', (tester) async {
+  testWidgets('ENTRER ne fait rien sur un mot incomplet', (tester) async {
     await _pumpApp(tester);
 
     for (final letters in ['', 'ABZZ']) {
       await _type(tester, letters);
-      await tester.tap(find.text('ENTER'));
+      await tester.tap(find.text('ENTRER'));
       await tester.pump();
       expect(find.byType(SnackBar), findsNothing);
       expect(_board(tester).first.wordString, letters);
@@ -88,7 +88,7 @@ void main() {
     await _pumpApp(tester);
 
     await _type(tester, 'ABZZX');
-    await tester.tap(find.text('ENTER'));
+    await tester.tap(find.text('ENTRER'));
     await tester.pump();
     expect(find.text(_unknownWord), findsOneWidget);
 
