@@ -117,6 +117,34 @@ void main() {
     }
   });
 
+  testWidgets('ENTRER et DEL ont la même hauteur que les lettres',
+      (tester) async {
+    // Hauteur de la partie visible de la touche, sans la marge tactile
+    double height(Finder content) => tester
+        .getSize(
+            find.ancestor(of: content, matching: find.byType(Material)).first)
+        .height;
+
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final scale in [1.0, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      for (final size in const [
+        Size(320, 568),
+        Size(412, 915),
+        Size(800, 1280),
+      ]) {
+        await _pumpApp(tester, size);
+        await tester.pump();
+        final letter = height(find.text('Q'));
+        expect(height(find.text('ENTRER')), letter, reason: '$size x$scale');
+        expect(height(find.byIcon(Icons.backspace_outlined)), letter,
+            reason: '$size x$scale');
+      }
+    }
+  },
+      variant: const TargetPlatformVariant(
+          {TargetPlatform.android, TargetPlatform.linux}));
+
   testWidgets("sur ordinateur, le clavier reste sous la grille s'il y tient",
       (tester) async {
     await _pumpApp(tester, const Size(1366, 625));

@@ -101,9 +101,7 @@ class Keyboard extends StatelessWidget {
                                   MaterialStateProperty.all(keyTextColor),
                             ),
                             onPressed: onEnterTapped,
-                            // Réduit le texte au lieu de le couper en deux lignes
-                            child: const FittedBox(
-                                fit: BoxFit.scaleDown, child: Text('ENTRER')),
+                            child: const _FittedKey(child: Text('ENTRER')),
                           ),
                         );
                         // Pour ENTRER, utiliser Expanded pourrait être mieux pour prendre plus de place
@@ -125,8 +123,9 @@ class Keyboard extends StatelessWidget {
                                   MaterialStateProperty.all(keyTextColor),
                             ),
                             onPressed: onDeleteTapped,
-                            child:
-                                const Icon(Icons.backspace_outlined, size: 18),
+                            child: const _FittedKey(
+                                child:
+                                    Icon(Icons.backspace_outlined, size: 18)),
                           ),
                         );
                         // Pour DEL aussi, un flex plus grand peut être pertinent
@@ -177,6 +176,27 @@ class Keyboard extends StatelessWidget {
             )
             .toList(),
       ),
+    );
+  }
+}
+
+/// Réduit [child] pour qu'il tienne sur une ligne, sans changer la hauteur de
+/// la touche : elle reste celle d'une lettre.
+class _FittedKey extends StatelessWidget {
+  const _FittedKey({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        // Texte vide : donne la hauteur d'une ligne
+        const SizedBox(width: double.infinity, child: Text('')),
+        Positioned.fill(
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        ),
+      ],
     );
   }
 }
