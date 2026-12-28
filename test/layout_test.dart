@@ -154,31 +154,64 @@ void main() {
     expect(board.center.dx, 683);
   }, variant: TargetPlatformVariant.desktop());
 
-  testWidgets("rien n'est caché par l'encoche ni les barres du système",
-      (tester) async {
-    for (final (size, insets) in const [
-      (Size(320, 568), EdgeInsets.only(top: 24, bottom: 48)),
-      (Size(568, 320), EdgeInsets.only(top: 24, right: 48)),
-      (Size(568, 320), EdgeInsets.only(left: 48, right: 48)),
-      (Size(640, 360), EdgeInsets.only(top: 24, right: 48)),
-      (Size(844, 390), EdgeInsets.only(left: 47, right: 47, bottom: 21)),
-    ]) {
-      tester.view.padding = FakeViewPadding(
+  for (final (name, size, insets) in const [
+    // Barre d'état en haut, barre de navigation en bas ou sur le côté
+    ('petit', Size(320, 568), EdgeInsets.only(top: 24, bottom: 48)),
+    ('petit', Size(568, 320), EdgeInsets.only(top: 24, right: 48)),
+    ('petit', Size(568, 320), EdgeInsets.only(left: 48, right: 48)),
+    // Encoche et barre de gestes
+    ('Android', Size(412, 915), EdgeInsets.only(top: 40, bottom: 24)),
+    ('Android', Size(915, 412), EdgeInsets.fromLTRB(40, 24, 0, 24)),
+    ('Android', Size(915, 412), EdgeInsets.fromLTRB(0, 24, 40, 24)),
+    ('iPhone', Size(390, 844), EdgeInsets.only(top: 47, bottom: 34)),
+    ('iPhone', Size(844, 390), EdgeInsets.fromLTRB(47, 0, 47, 21)),
+    ('tablette', Size(800, 1280), EdgeInsets.only(top: 24, bottom: 24)),
+    ('tablette', Size(1280, 800), EdgeInsets.only(top: 24, bottom: 24)),
+  ]) {
+    testWidgets("l'encoche et les barres ne cachent rien : $name $size $insets",
+        (tester) async {
+      final padding = FakeViewPadding(
         left: insets.left,
         top: insets.top,
         right: insets.right,
         bottom: insets.bottom,
       );
+      tester.view.padding = padding;
+      tester.view.viewPadding = padding;
       await _pumpApp(tester, size);
-      _expectAllVisible(tester, insets.deflateRect(Offset.zero & size));
+      final area = insets.deflateRect(Offset.zero & size);
+      void expectVisible(Finder finder) {
+        final rect = tester.getRect(finder);
+        expect(area.expandToInclude(rect), area, reason: '$finder : $rect');
+      }
+
+      _expectAllVisible(tester, area);
+      expectVisible(find.text('WORDLE'));
       expect(tester.getRect(find.byType(FlipCard).first).width,
-          greaterThanOrEqualTo(27),
-          reason: '$size $insets');
+          greaterThanOrEqualTo(27));
       expect(tester.getSize(find.widgetWithText(ElevatedButton, 'Q')).width,
-          greaterThanOrEqualTo(27),
-          reason: '$size $insets');
-    }
-  });
+          greaterThanOrEqualTo(27));
+
+      // Message de mot refusé
+      for (final letter in 'ABZZX'.split('')) {
+        await tester.tap(find.widgetWithText(ElevatedButton, letter));
+      }
+      await tester.tap(find.text('ENTRER'));
+      await tester.pumpAndSettle();
+      expectVisible(find.text('Mot non présent dans la liste !'));
+      _expectMessageAboveGame(tester);
+
+      // Message de fin
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.byIcon(Icons.backspace_outlined));
+      }
+      for (var i = 0; i < 6; i++) {
+        await _playWrongWord(tester);
+      }
+      expectVisible(find.text('Dommage !'));
+      expectVisible(find.text('NOUVELLE PARTIE'));
+    });
+  }
 
   testWidgets('tout reste visible avec un texte système deux fois plus grand',
       (tester) async {
