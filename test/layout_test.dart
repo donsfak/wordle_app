@@ -1,0 +1,297 @@
+import 'package:flip_card/flip_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wordle/app/app.dart';
+import 'package:wordle/wordle/wordle.dart';
+
+const _sizes = [
+  Size(320, 568),
+  Size(360, 640),
+  Size(412, 915),
+  Size(600, 600),
+  Size(600, 960),
+  Size(768, 1024),
+  Size(800, 1280),
+];
+
+Future<void> _pumpApp(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(const App());
+}
+
+/// Vérifie que les 30 cartes et les 28 touches tiennent dans [area], sans que
+/// la grille et le clavier se chevauchent.
+void _expectAllVisible(WidgetTester tester, Rect area) {
+  // Un débordement est signalé par une exception.
+  expect(tester.takeException(), isNull);
+  for (final (finder, count) in [
+    (find.byType(FlipCard), 30),
+    (find.byType(ElevatedButton), 28),
+  ]) {
+    expect(finder, findsNWidgets(count));
+    for (var i = 0; i < count; i++) {
+      final rect = tester.getRect(finder.at(i));
+      expect(area.expandToInclude(rect), area, reason: '$finder $i : $rect');
+    }
+  }
+  expect(
+      tester
+          .getRect(find.byType(Board))
+          .overlaps(tester.getRect(find.byType(Keyboard))),
+      isFalse);
+}
+
+void _expectMessageAboveGame(WidgetTester tester) {
+  final message = tester.getRect(find.byType(SnackBar));
+  final size = tester.view.physicalSize;
+  expect(message.top, greaterThanOrEqualTo(0), reason: '$size');
+  for (final type in [Board, Keyboard]) {
+    // Tolère l'arrondi dû à la réduction de la grille
+    expect(message.bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(type)).top + 0.01),
+        reason: '$type $size');
+  }
+}
+
+/// Joue CHATS, absent des solutions, et attend la fin de l'animation.
+Future<void> _playWrongWord(WidgetTester tester) async {
+  for (final letter in 'CHATS'.split('')) {
+    await tester.tap(find.widgetWithText(ElevatedButton, letter));
+  }
+  await tester.tap(find.text('ENTRER'));
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+}
+
+void main() {
+  for (final size in {
+    for (final s in _sizes) ...[s, s.flipped]
+  }) {
+    final name = '${size.width.toInt()} x ${size.height.toInt()}';
+
+    testWidgets('$name : tout est visible et la partie va au bout',
+        (tester) async {
+      await _pumpApp(tester, size);
+      _expectAllVisible(tester, Offset.zero & size);
+
+      // Assez grand pour être lu et touché
+      expect(tester.getRect(find.byType(FlipCard).first).width,
+          greaterThanOrEqualTo(40));
+      expect(tester.getSize(find.widgetWithText(ElevatedButton, 'Q')).width,
+          greaterThanOrEqualTo(27));
+
+      for (var i = 0; i < 6; i++) {
+        await _playWrongWord(tester);
+      }
+      expect(tester.takeException(), isNull);
+      expect(find.text('Dommage !'), findsOneWidget);
+      await tester.tap(find.text('NOUVELLE PARTIE'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+  }
+
+  testWidgets("la grille garde sa taille quand l'écran est assez grand",
+      (tester) async {
+    for (final size in const [Size(412, 915), Size(1280, 800)]) {
+      await _pumpApp(tester, size);
+      expect(tester.getRect(find.byType(Board)).size, const Size(320, 384));
+    }
+  });
+
+  testWidgets('côte à côte, la grille et le clavier sont centrés en hauteur',
+      (tester) async {
+    for (final size in const [Size(568, 320), Size(960, 600)]) {
+      await _pumpApp(tester, size);
+      final center = (kToolbarHeight + size.height) / 2;
+      final board = tester.getRect(find.byType(Board));
+      final top = tester.getRect(find.widgetWithText(ElevatedButton, 'Q')).top;
+      final bottom =
+          tester.getRect(find.widgetWithText(ElevatedButton, 'Z')).bottom;
+      expect(board.right, lessThan(tester.getRect(find.byType(Keyboard)).left));
+      expect(board.center.dy, moreOrLessEquals(center, epsilon: 1));
+      expect((top + bottom) / 2, moreOrLessEquals(center, epsilon: 1));
+    }
+  });
+
+  testWidgets('ENTRER et DEL ont la même hauteur que les lettres',
+      (tester) async {
+    // Hauteur de la partie visible de la touche, sans la marge tactile
+    double height(Finder content) => tester
+        .getSize(
+            find.ancestor(of: content, matching: find.byType(Material)).first)
+        .height;
+
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final scale in [1.0, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      for (final size in const [
+        Size(320, 568),
+        Size(412, 915),
+        Size(800, 1280),
+      ]) {
+        await _pumpApp(tester, size);
+        await tester.pump();
+        final letter = height(find.text('Q'));
+        expect(height(find.text('ENTRER')), letter, reason: '$size x$scale');
+        expect(height(find.byIcon(Icons.backspace_outlined)), letter,
+            reason: '$size x$scale');
+      }
+    }
+  },
+      variant: const TargetPlatformVariant(
+          {TargetPlatform.android, TargetPlatform.linux}));
+
+  testWidgets("sur ordinateur, le clavier reste sous la grille s'il y tient",
+      (tester) async {
+    await _pumpApp(tester, const Size(1366, 625));
+    _expectAllVisible(tester, Offset.zero & const Size(1366, 625));
+    final board = tester.getRect(find.byType(Board));
+    expect(board.size, const Size(320, 384));
+    expect(board.center.dx, 683);
+  }, variant: TargetPlatformVariant.desktop());
+
+  for (final (name, size, insets) in const [
+    // Barre d'état en haut, barre de navigation en bas ou sur le côté
+    ('petit', Size(320, 568), EdgeInsets.only(top: 24, bottom: 48)),
+    ('petit', Size(568, 320), EdgeInsets.only(top: 24, right: 48)),
+    ('petit', Size(568, 320), EdgeInsets.only(left: 48, right: 48)),
+    // Encoche et barre de gestes
+    ('Android', Size(412, 915), EdgeInsets.only(top: 40, bottom: 24)),
+    ('Android', Size(915, 412), EdgeInsets.fromLTRB(40, 24, 0, 24)),
+    ('Android', Size(915, 412), EdgeInsets.fromLTRB(0, 24, 40, 24)),
+    ('iPhone', Size(390, 844), EdgeInsets.only(top: 47, bottom: 34)),
+    ('iPhone', Size(844, 390), EdgeInsets.fromLTRB(47, 0, 47, 21)),
+    ('tablette', Size(800, 1280), EdgeInsets.only(top: 24, bottom: 24)),
+    ('tablette', Size(1280, 800), EdgeInsets.only(top: 24, bottom: 24)),
+  ]) {
+    testWidgets("l'encoche et les barres ne cachent rien : $name $size $insets",
+        (tester) async {
+      final padding = FakeViewPadding(
+        left: insets.left,
+        top: insets.top,
+        right: insets.right,
+        bottom: insets.bottom,
+      );
+      tester.view.padding = padding;
+      tester.view.viewPadding = padding;
+      await _pumpApp(tester, size);
+      final area = insets.deflateRect(Offset.zero & size);
+      void expectVisible(Finder finder) {
+        final rect = tester.getRect(finder);
+        expect(area.expandToInclude(rect), area, reason: '$finder : $rect');
+      }
+
+      _expectAllVisible(tester, area);
+      expectVisible(find.text('WORDLE'));
+      expect(tester.getRect(find.byType(FlipCard).first).width,
+          greaterThanOrEqualTo(27));
+      expect(tester.getSize(find.widgetWithText(ElevatedButton, 'Q')).width,
+          greaterThanOrEqualTo(27));
+
+      // Message de mot refusé
+      for (final letter in 'ABZZX'.split('')) {
+        await tester.tap(find.widgetWithText(ElevatedButton, letter));
+      }
+      await tester.tap(find.text('ENTRER'));
+      await tester.pumpAndSettle();
+      expectVisible(find.text('Mot non présent dans la liste !'));
+      _expectMessageAboveGame(tester);
+
+      // Message de fin
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.byIcon(Icons.backspace_outlined));
+      }
+      for (var i = 0; i < 6; i++) {
+        await _playWrongWord(tester);
+      }
+      expectVisible(find.text('Dommage !'));
+      expectVisible(find.text('NOUVELLE PARTIE'));
+    });
+  }
+
+  testWidgets('tout reste visible avec un texte système deux fois plus grand',
+      (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final size in const [Size(320, 568), Size(568, 320)]) {
+      await _pumpApp(tester, size);
+      _expectAllVisible(tester, Offset.zero & size);
+    }
+  });
+
+  testWidgets('le message de mot refusé ne cache ni la grille ni le clavier',
+      (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final scale in [1.0, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      for (final size in const [
+        Size(320, 568),
+        Size(568, 320),
+        Size(412, 915),
+        Size(1280, 800),
+      ]) {
+        await _pumpApp(tester, size);
+        for (final letter in 'ABZZX'.split('')) {
+          await tester.tap(find.widgetWithText(ElevatedButton, letter));
+        }
+        await tester.tap(find.text('ENTRER'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$size x$scale');
+
+        _expectMessageAboveGame(tester);
+
+        // Le message reste à sa place si l'écran tourne pendant l'affichage.
+        tester.view.physicalSize = size.flipped;
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: '$size x$scale');
+        _expectMessageAboveGame(tester);
+        // Repart d'une partie neuve
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
+  testWidgets('le message de fin tient avec un texte deux fois plus grand',
+      (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final size in const [Size(320, 568), Size(568, 320)]) {
+      await _pumpApp(tester, size);
+      for (var i = 0; i < 6; i++) {
+        await _playWrongWord(tester);
+      }
+      expect(tester.takeException(), isNull, reason: '$size');
+      await tester.tap(find.text('NOUVELLE PARTIE'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    }
+  });
+
+  testWidgets("tourner l'écran pendant l'animation garde la partie",
+      (tester) async {
+    await _pumpApp(tester, const Size(320, 568));
+    for (final letter in 'CHATS'.split('')) {
+      await tester.tap(find.widgetWithText(ElevatedButton, letter));
+    }
+    await tester.tap(find.text('ENTRER'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    tester.view.physicalSize = const Size(568, 320);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    _expectAllVisible(tester, Offset.zero & const Size(568, 320));
+
+    final cards = tester.stateList<FlipCardState>(find.byType(FlipCard));
+    expect(cards.where((c) => !c.isFront).length, 5);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'S'));
+    await tester.pump();
+    final board = tester.widget<Board>(find.byType(Board)).board;
+    expect(board.map((w) => w.wordString).take(2), ['CHATS', 'S']);
+  });
+}
