@@ -21,8 +21,9 @@ Avec Flutter 3.50, ces commandes `flutter` peuvent modifier `pubspec.lock` et
 
 ## CI
 `.github/workflows/ci.yml` lance `flutter pub get`, l'analyse et les tests
-ci-dessus sur chaque PR, avec Flutter 3.50.4. Les « info », même
-nouvelles, ne bloquent pas ; un warning, une erreur ou un test en échec bloque.
+ci-dessus sur chaque PR et chaque push sur `main`, avec Flutter 3.50.4. Les
+« info », même nouvelles, ne bloquent pas ; un warning, une erreur ou un test en
+échec bloque.
 
 Si une commande change ici, change-la aussi dans le workflow. Quand tu changes de
 version de Flutter, mets à jour `flutter-version` dans le workflow.
