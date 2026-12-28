@@ -59,6 +59,9 @@ class _WordleScreenState extends State<WordleScreen>
     (_) => List.generate(5, (_) => GlobalKey<FlipCardState>()),
   );
 
+  // Affiche les messages sur la barre de titre
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
   // Index de la ligne (mot) actuelle
   int _currentWordIndex = 0;
 
@@ -121,11 +124,21 @@ class _WordleScreenState extends State<WordleScreen>
     return Scaffold(
       backgroundColor: scaffoldColor, // Appliquer la couleur de fond du thème
       // Ajout d'une AppBar
-      appBar: AppBar(
-        title: const Text('WORDLE'),
-        centerTitle: true,
-        // Vous pouvez ajouter des actions ici plus tard (Aide, Stats, Thème)
-        // actions: [ ... ],
+      // Son propre Scaffold y affiche les messages : en bas de l'écran, ils
+      // cacheraient ENTRER et DEL sur un petit écran.
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: ScaffoldMessenger(
+          key: _messengerKey,
+          child: Scaffold(
+            appBar: AppBar(
+              title: const Text('WORDLE'),
+              centerTitle: true,
+              // Vous pouvez ajouter des actions ici plus tard (Aide, Stats, Thème)
+              // actions: [ ... ],
+            ),
+          ),
+        ),
       ),
       body: Focus(
         autofocus: true,
@@ -417,11 +430,18 @@ class _WordleScreenState extends State<WordleScreen>
     });
   }
 
-  // Ancienne méthode SnackBar (peut être supprimée si non utilisée pour le debug)
   void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
+    _messengerKey.currentState!.showSnackBar(
       SnackBar(
-        content: Text(message),
+        // Une seule ligne, sinon le message dépasse la barre de titre
+        content: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.3,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(message),
+          ),
+        ),
         duration: const Duration(seconds: 2),
         // ... (action si besoin)
       ),

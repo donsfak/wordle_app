@@ -43,6 +43,18 @@ void _expectAllVisible(WidgetTester tester, Rect area) {
       isFalse);
 }
 
+void _expectMessageAboveGame(WidgetTester tester) {
+  final message = tester.getRect(find.byType(SnackBar));
+  final size = tester.view.physicalSize;
+  expect(message.top, greaterThanOrEqualTo(0), reason: '$size');
+  for (final type in [Board, Keyboard]) {
+    // Tolère l'arrondi dû à la réduction de la grille
+    expect(message.bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(type)).top + 0.01),
+        reason: '$type $size');
+  }
+}
+
 /// Joue CHATS, absent des solutions, et attend la fin de l'animation.
 Future<void> _playWrongWord(WidgetTester tester) async {
   for (final letter in 'CHATS'.split('')) {
@@ -147,6 +159,38 @@ void main() {
     for (final size in const [Size(320, 568), Size(568, 320)]) {
       await _pumpApp(tester, size);
       _expectAllVisible(tester, Offset.zero & size);
+    }
+  });
+
+  testWidgets('le message de mot refusé ne cache ni la grille ni le clavier',
+      (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final scale in [1.0, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      for (final size in const [
+        Size(320, 568),
+        Size(568, 320),
+        Size(412, 915),
+        Size(1280, 800),
+      ]) {
+        await _pumpApp(tester, size);
+        for (final letter in 'ABZZX'.split('')) {
+          await tester.tap(find.widgetWithText(ElevatedButton, letter));
+        }
+        await tester.tap(find.text('ENTRER'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$size x$scale');
+
+        _expectMessageAboveGame(tester);
+
+        // Le message reste à sa place si l'écran tourne pendant l'affichage.
+        tester.view.physicalSize = size.flipped;
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: '$size x$scale');
+        _expectMessageAboveGame(tester);
+        // Repart d'une partie neuve
+        await tester.pumpWidget(const SizedBox());
+      }
     }
   });
 
