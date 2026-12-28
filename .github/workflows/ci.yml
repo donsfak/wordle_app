@@ -2,14 +2,17 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
-# Un nouveau push sur la PR annule la vérification précédente
+# Un nouveau push sur une PR annule la vérification précédente ; sur main, celle
+# en cours va jusqu'au bout
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verifier:
