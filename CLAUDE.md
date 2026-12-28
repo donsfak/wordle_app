@@ -38,6 +38,9 @@ version de Flutter, mets à jour `flutter-version` dans le workflow.
 - Les couleurs des tuiles et des touches dépendent de `LetterStatus` et du thème.
   Elles sont définies dans `lib/app/app_colors.dart`.
 
+## Captures du README
+Tout changement visible à l'écran met à jour docs/captures dans la même PR.
+
 ## Règles du jeu
 - Les accents sont ignorés : É se joue E. Le clavier n'a pas de touche accentuée.
 - Compare toujours des mots sans accents, pour la validation, les couleurs et le
