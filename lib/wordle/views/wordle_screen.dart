@@ -79,7 +79,6 @@ class _WordleScreenState extends State<WordleScreen>
 
   // Contrôleur pour l'animation de secousse (shake)
   late AnimationController _shakeController;
-  // (L'animation elle-même serait définie et utilisée plus tard)
 
   @override
   void initState() {
@@ -167,6 +166,8 @@ class _WordleScreenState extends State<WordleScreen>
         board: _board,
         flipCardState: _flipCardKeys,
         flipCardKeys: _flipCardKeys,
+        shake: _shakeController,
+        shakenRow: _currentWordIndex,
       ),
     );
     final keyboard = Keyboard(
@@ -302,7 +303,6 @@ class _WordleScreenState extends State<WordleScreen>
     if (!acceptedGuesses
         .contains(_board[_currentWordIndex].wordString.toLowerCase())) {
       _showSnackBar('Mot non présent dans la liste !');
-      //   // Déclencher l'animation Shake ici !
       _shakeController.forward(from: 0.0);
       return;
     }
@@ -461,6 +461,8 @@ class _WordleScreenState extends State<WordleScreen>
   }
 
   void _showSnackBar(String message) {
+    // Remplace le message affiché au lieu d'attendre qu'il disparaisse
+    _messengerKey.currentState!.clearSnackBars();
     _messengerKey.currentState!.showSnackBar(
       SnackBar(
         // Une seule ligne, sinon le message dépasse la barre de titre
