@@ -28,6 +28,12 @@ const _boardGap = 40.0;
 const _bottomGap = 20.0;
 // Espace de chaque côté de la grille quand le clavier est à côté
 const _sideGap = 8.0;
+// Largeur maximale du clavier sous la grille, avant agrandissement : au-delà
+// d'un téléphone, il grandit avec la grille au lieu de s'étirer
+const _maxKeyboardWidth = 440.0;
+// Agrandissement maximal sur tablette, et hauteur laissée libre avant d'agrandir
+const _maxGrowth = 1.6;
+const _growthMargin = 48.0;
 
 // Énumérons le statut du jeu
 enum GameStatus { playing, submitting, lost, won }
@@ -154,9 +160,9 @@ class _WordleScreenState extends State<WordleScreen>
 
   /// Place le clavier sous la grille ou à côté, selon ce qui laisse la plus
   /// grande grille. Elle rétrécit au besoin ; le clavier garde sa hauteur.
+  /// Sur tablette, les deux grandissent ensemble, une fois la place choisie.
   Widget _buildGame(BuildContext context, BoxConstraints constraints) {
     final board = FittedBox(
-      fit: BoxFit.scaleDown,
       child: Board(
         board: _board,
         flipCardState: _flipCardKeys,
@@ -184,32 +190,56 @@ class _WordleScreenState extends State<WordleScreen>
         constraints.maxWidth - _minKeyboardWidth - 2 * _sideGap,
         constraints.maxHeight);
 
+    double growth(double width, double height) => min(
+            constraints.maxWidth / width,
+            constraints.maxHeight / (height + _growthMargin))
+        .clamp(1.0, _maxGrowth);
+
+    // Agrandit aussi le texte et la hauteur des touches
+    Widget scaledKeyboard(double width, double scale) => SizedBox(
+          width: width,
+          child: FittedBox(
+            child: SizedBox(width: width / scale, child: keyboard),
+          ),
+        );
+
     if (sideScale > stackedScale) {
+      final scale = growth(_boardSize.width + _minKeyboardWidth + 2 * _sideGap,
+          _boardSize.height);
+      final boardWidth = _boardSize.width * sideScale * scale;
       return Center(
         child: Row(
           children: [
             const SizedBox(width: _sideGap),
-            SizedBox(width: _boardSize.width * sideScale, child: board),
+            SizedBox(width: boardWidth, child: board),
             const SizedBox(width: _sideGap),
             Expanded(
               // Sinon le clavier prend toute la hauteur, avec ses touches en haut
               child: UnconstrainedBox(
                 constrainedAxis: Axis.horizontal,
-                child: keyboard,
+                child: scaledKeyboard(
+                    constraints.maxWidth - boardWidth - 2 * _sideGap, scale),
               ),
             ),
           ],
         ),
       );
     }
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Flexible(child: board),
-        const SizedBox(height: _boardGap),
-        keyboard,
-        const SizedBox(height: _bottomGap),
-      ],
+    final scale = growth(_maxKeyboardWidth,
+        _boardSize.height + keyboardHeight + _boardGap + _bottomGap);
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: SizedBox(width: _boardSize.width * scale, child: board),
+          ),
+          SizedBox(height: _boardGap * scale),
+          scaledKeyboard(
+              min(constraints.maxWidth, _maxKeyboardWidth * scale), scale),
+          SizedBox(height: _bottomGap * scale),
+        ],
+      ),
     );
   }
 
