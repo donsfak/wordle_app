@@ -94,12 +94,67 @@ void main() {
     });
   }
 
-  testWidgets("la grille garde sa taille quand l'écran est assez grand",
+  testWidgets('rien ne change en 412 x 915', (tester) async {
+    await _pumpApp(tester, const Size(412, 915));
+    Rect key(String letter) =>
+        tester.getRect(find.widgetWithText(ElevatedButton, letter));
+    expect(tester.getRect(find.byType(Board)),
+        const Rect.fromLTWH(46, 185.5, 320, 384));
+    expect(tester.getRect(find.byType(Keyboard)),
+        const Rect.fromLTWH(0, 609.5, 412, 156));
+    expect(key('Q').size, const Size(36.4, 48));
+  });
+
+  testWidgets('sur tablette, la grille et le clavier grandissent ensemble',
       (tester) async {
-    for (final size in const [Size(412, 915), Size(1280, 800)]) {
+    for (final size in const [
+      Size(600, 960),
+      Size(768, 1024),
+      Size(800, 1280),
+      Size(1024, 768),
+      Size(1280, 800),
+      Size(1024, 1366),
+    ]) {
       await _pumpApp(tester, size);
-      expect(tester.getRect(find.byType(Board)).size, const Size(320, 384));
+      _expectAllVisible(tester, Offset.zero & size);
+      final board = tester.getRect(find.byType(Board));
+      final keyboard = tester.getRect(find.byType(Keyboard));
+      expect(board.width, greaterThan(350), reason: '$size');
+      // Proche du téléphone, où le clavier fait 1,29 fois la grille
+      expect(keyboard.width / board.width, inInclusiveRange(1.25, 1.4),
+          reason: '$size');
+      // Les touches grandissent aussi en hauteur (156 sur téléphone)
+      expect(keyboard.height / 156, moreOrLessEquals(board.width / 320),
+          reason: '$size');
+      expect(board.center.dx, moreOrLessEquals(size.width / 2));
+      expect(keyboard.center.dx, moreOrLessEquals(size.width / 2));
     }
+    // Sur le plus grand écran, l'agrandissement est plafonné à 1,6
+    expect(tester.getRect(find.byType(Board)).width, moreOrLessEquals(512));
+  });
+
+  testWidgets('avec les barres du système, le clavier ne s\'étire pas',
+      (tester) async {
+    const padding = FakeViewPadding(top: 24, bottom: 48);
+    tester.view.padding = padding;
+    tester.view.viewPadding = padding;
+    await _pumpApp(tester, const Size(1280, 800));
+    _expectAllVisible(tester, const Rect.fromLTRB(0, 24, 1280, 752));
+    final board = tester.getRect(find.byType(Board));
+    final keyboard = tester.getRect(find.byType(Keyboard));
+    expect(board.width, greaterThanOrEqualTo(320));
+    expect(keyboard.width / board.width, inInclusiveRange(1.25, 1.4));
+  });
+
+  testWidgets('sur petite tablette en paysage, la grille grandit aussi',
+      (tester) async {
+    await _pumpApp(tester, const Size(960, 600));
+    _expectAllVisible(tester, Offset.zero & const Size(960, 600));
+    final board = tester.getRect(find.byType(Board));
+    expect(board.width, greaterThan(400));
+    final keyboard = tester.getRect(find.byType(Keyboard));
+    expect(board.right, lessThan(keyboard.left));
+    expect(keyboard.height / 156, moreOrLessEquals(board.width / 320));
   });
 
   testWidgets('côte à côte, la grille et le clavier sont centrés en hauteur',
