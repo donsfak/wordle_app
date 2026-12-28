@@ -40,6 +40,8 @@ version de Flutter, mets à jour `flutter-version` dans le workflow.
 
 ## Captures du README
 Tout changement visible à l'écran met à jour docs/captures dans la même PR.
+Pour les refaire : `flutter test tool/generate_captures.dart`, puis regarde les
+images.
 
 ## Règles du jeu
 - Les accents sont ignorés : É se joue E. Le clavier n'a pas de touche accentuée.
