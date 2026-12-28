@@ -105,6 +105,50 @@ void main() {
     expect(key('Q').size, const Size(36.4, 48));
   });
 
+  testWidgets('le clavier est en AZERTY, avec des rangées alignées',
+      (tester) async {
+    for (final size in const [
+      Size(320, 568),
+      Size(412, 915),
+      Size(800, 1280)
+    ]) {
+      await _pumpApp(tester, size);
+      Rect key(String letter) =>
+          tester.getRect(find.widgetWithText(ElevatedButton, letter));
+      final enter =
+          tester.getRect(find.widgetWithText(ElevatedButton, 'ENTRER'));
+      final delete = tester.getRect(find.ancestor(
+          of: find.byIcon(Icons.backspace_outlined),
+          matching: find.byType(ElevatedButton)));
+
+      var top = 0.0;
+      for (final row in ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN']) {
+        final keys = row.split('').map(key).toList();
+        // Une rangée par ligne, de haut en bas
+        expect(keys.map((k) => k.top).toSet(), hasLength(1), reason: row);
+        expect(keys.first.top, greaterThan(top), reason: row);
+        top = keys.first.top;
+        for (var i = 0; i < keys.length; i++) {
+          expect(keys[i].width, moreOrLessEquals(key('A').width, epsilon: 0.01),
+              reason: '$row $size');
+          // De gauche à droite
+          if (i > 0) {
+            expect(keys[i].left, greaterThan(keys[i - 1].right), reason: row);
+          }
+        }
+      }
+      expect(enter.right, lessThan(key('W').left));
+      expect(delete.left, greaterThan(key('N').right));
+      expect(enter.top, top);
+      expect(delete.top, top);
+      for (final row in ['AP', 'QM']) {
+        expect(key(row[0]).left, moreOrLessEquals(enter.left, epsilon: 0.01));
+        expect(
+            key(row[1]).right, moreOrLessEquals(delete.right, epsilon: 0.01));
+      }
+    }
+  });
+
   testWidgets('sur tablette, la grille et le clavier grandissent ensemble',
       (tester) async {
     for (final size in const [
@@ -163,9 +207,9 @@ void main() {
       await _pumpApp(tester, size);
       final center = (kToolbarHeight + size.height) / 2;
       final board = tester.getRect(find.byType(Board));
-      final top = tester.getRect(find.widgetWithText(ElevatedButton, 'Q')).top;
+      final top = tester.getRect(find.widgetWithText(ElevatedButton, 'A')).top;
       final bottom =
-          tester.getRect(find.widgetWithText(ElevatedButton, 'Z')).bottom;
+          tester.getRect(find.widgetWithText(ElevatedButton, 'W')).bottom;
       expect(board.right, lessThan(tester.getRect(find.byType(Keyboard)).left));
       expect(board.center.dy, moreOrLessEquals(center, epsilon: 1));
       expect((top + bottom) / 2, moreOrLessEquals(center, epsilon: 1));
