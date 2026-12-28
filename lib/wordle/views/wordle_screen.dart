@@ -19,6 +19,16 @@ final Set<String> acceptedGuesses = {...acceptedWords, ...wordList};
 /// Tire une solution parmi les mots connus, pas parmi tous les essais acceptés.
 String pickSolution(Random random) => wordList[random.nextInt(wordList.length)];
 
+// Taille de la grille non réduite : 5 x 6 tuiles de 60, avec 2 de marge autour
+const _boardSize = Size(320, 384);
+// Largeur minimale du clavier pour des touches assez larges
+const _minKeyboardWidth = 320.0;
+// Espaces sous la grille et sous le clavier quand ils sont empilés
+const _boardGap = 40.0;
+const _bottomGap = 20.0;
+// Espace de chaque côté de la grille quand le clavier est à côté
+const _sideGap = 8.0;
+
 // Énumérons le statut du jeu
 enum GameStatus { playing, submitting, lost, won }
 
@@ -123,31 +133,70 @@ class _WordleScreenState extends State<WordleScreen>
         skipTraversal: true,
         includeSemantics: false,
         onKeyEvent: _onKeyEvent,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
+        // Évite l'encoche et les barres du système
+        child: SafeArea(child: LayoutBuilder(builder: _buildGame)),
+      ),
+    );
+  }
+
+  /// Place le clavier sous la grille ou à côté, selon ce qui laisse la plus
+  /// grande grille. Elle rétrécit au besoin ; le clavier garde sa hauteur.
+  Widget _buildGame(BuildContext context, BoxConstraints constraints) {
+    final board = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Board(
+        board: _board,
+        flipCardState: _flipCardKeys,
+        flipCardKeys: _flipCardKeys,
+      ),
+    );
+    final keyboard = Keyboard(
+      onKeyTapped: _onKeyTapped,
+      onDeleteTapped: _onDeleteTapped,
+      onEnterTapped: _onEnterTapped,
+      letters: _keyboardLetters,
+    );
+
+    // Les touches sont moins hautes sur ordinateur, sans marge tactile
+    final keyboardHeight =
+        Theme.of(context).materialTapTargetSize == MaterialTapTargetSize.padded
+            ? 156
+            : 108;
+    double boardScale(double width, double height) =>
+        min(width / _boardSize.width, height / _boardSize.height)
+            .clamp(0.0, 1.0);
+    final stackedScale = boardScale(constraints.maxWidth,
+        constraints.maxHeight - keyboardHeight - _boardGap - _bottomGap);
+    final sideScale = boardScale(
+        constraints.maxWidth - _minKeyboardWidth - 2 * _sideGap,
+        constraints.maxHeight);
+
+    if (sideScale > stackedScale) {
+      return Center(
+        child: Row(
           children: [
-            // La grille de jeu
-            // CORRIGÉ : Appel du widget Board sans le paramètre flipCardState
-            Board(
-              board: _board,
-              flipCardState:
-                  _flipCardKeys, // Passe _flipCardKeys au paramètre flipCardState
-              flipCardKeys:
-                  _flipCardKeys, // Passe aussi _flipCardKeys au paramètre flipCardKeys
-            ), // Passage des clés
-            const SizedBox(height: 40), // Espace entre grille et clavier
-            // Le clavier
-            Keyboard(
-              onKeyTapped: _onKeyTapped,
-              onDeleteTapped: _onDeleteTapped,
-              onEnterTapped: _onEnterTapped,
-              letters: _keyboardLetters,
+            const SizedBox(width: _sideGap),
+            SizedBox(width: _boardSize.width * sideScale, child: board),
+            const SizedBox(width: _sideGap),
+            Expanded(
+              // Sinon le clavier prend toute la hauteur, avec ses touches en haut
+              child: UnconstrainedBox(
+                constrainedAxis: Axis.horizontal,
+                child: keyboard,
+              ),
             ),
-            const SizedBox(height: 20), // Espace en bas
           ],
         ),
-      ),
+      );
+    }
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(child: board),
+        const SizedBox(height: _boardGap),
+        keyboard,
+        const SizedBox(height: _bottomGap),
+      ],
     );
   }
 

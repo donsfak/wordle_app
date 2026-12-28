@@ -7,8 +7,7 @@ import 'package:wordle/wordle/wordle.dart';
 const _unknownWord = 'Mot non présent dans la liste !';
 
 Future<void> _pumpApp(WidgetTester tester) async {
-  // Taille d'un téléphone : la fenêtre de test par défaut (800x600) est trop
-  // basse pour la grille et le clavier.
+  // Taille d'un téléphone, plutôt que la fenêtre de test par défaut (800x600)
   tester.view.physicalSize = const Size(412, 915);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
