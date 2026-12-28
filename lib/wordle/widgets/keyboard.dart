@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:wordle/app/app_colors.dart'; // Pour les couleurs spécifiques si nécessaire
 import 'package:wordle/wordle/models/letter_model.dart';
 
-// Disposition standard du clavier QWERTY
-const _qwerty = [
-  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-  ['ENTRER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'DEL'],
+// Disposition du clavier français AZERTY
+const _azerty = [
+  ['A', 'Z', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['Q', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M'],
+  ['ENTRER', 'W', 'X', 'C', 'V', 'B', 'N', 'DEL'],
 ];
 
 class Keyboard extends StatelessWidget {
@@ -37,7 +37,7 @@ class Keyboard extends StatelessWidget {
           horizontal: 4.0), // Léger padding horizontal global
       child: Column(
         // Génère les lignes du clavier
-        children: _qwerty
+        children: _azerty
             .map(
               (keyRow) => Padding(
                 // Ajouter un léger espace vertical entre les lignes
@@ -159,8 +159,9 @@ class Keyboard extends StatelessWidget {
                       // CORRECTION : Envelopper chaque touche dans un Flexible
                       // Utiliser flex: pour donner plus d'importance à ENTRER/DEL si souhaité
                       if (letter == 'ENTRER' || letter == 'DEL') {
+                        // Deux lettres de large : les trois rangées s'alignent
                         return Flexible(
-                            flex: 3,
+                            flex: 4,
                             fit: FlexFit.tight,
                             child: keyWidget); // Prend plus de place
                       } else {

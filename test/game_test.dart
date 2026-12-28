@@ -137,7 +137,7 @@ void main() {
     expect(_rows(tester).first, 'A');
   });
 
-  testWidgets('Tab passe de DEL à Q sans arrêt invisible', (tester) async {
+  testWidgets('Tab passe de DEL à A sans arrêt invisible', (tester) async {
     await _pumpGame(tester, 'BARBE');
 
     // 28 touches, puis retour à la première.
@@ -148,7 +148,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump();
 
-    expect(_rows(tester).first, 'Q');
+    expect(_rows(tester).first, 'A');
   });
 
   testWidgets("le clavier de l'ordinateur suit la souris et la fin de partie",
