@@ -146,4 +146,22 @@ void main() {
       expect(offsets.last, closeTo(0, 0.01), reason: 'refus $refusal');
     }
   });
+
+  testWidgets("les refus répétés n'empilent pas les messages", (tester) async {
+    await _pumpApp(tester);
+
+    await _type(tester, 'ABZZX');
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('ENTRER'));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(_unknownWord), findsOneWidget);
+
+    // Un seul message reste à afficher : 2 s, plus son entrée et sa sortie
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text(_unknownWord), findsNothing);
+  });
 }

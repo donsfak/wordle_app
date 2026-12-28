@@ -461,6 +461,8 @@ class _WordleScreenState extends State<WordleScreen>
   }
 
   void _showSnackBar(String message) {
+    // Remplace le message affiché au lieu d'attendre qu'il disparaisse
+    _messengerKey.currentState!.clearSnackBars();
     _messengerKey.currentState!.showSnackBar(
       SnackBar(
         // Une seule ligne, sinon le message dépasse la barre de titre
