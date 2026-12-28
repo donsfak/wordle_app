@@ -61,6 +61,7 @@ flutter analyze
 | `lib/wordList.dart` | Liste des solutions possibles |
 | `lib/wordle/data/accepted_words.dart` | Liste plus large des essais acceptés, générée |
 | `tool/generate_accepted_words.dart` | Génération de cette liste |
+| `tool/generate_captures.dart` | Génération des captures de ce README |
 | `lib/wordle/views/wordle_screen.dart` | État et déroulement de la partie |
 | `lib/wordle/models/` | Lettres, mots et calcul des couleurs |
 | `lib/wordle/widgets/` | Grille, tuiles et clavier |
