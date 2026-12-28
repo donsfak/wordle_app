@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,5 +115,35 @@ void main() {
     await tester.pump();
     expect(_onBoard('X'), findsNothing);
     expect(_onBoard('Z'), findsWidgets);
+  });
+
+  testWidgets('un mot refusé secoue sa ligne, et elle seule', (tester) async {
+    await _pumpApp(tester);
+    double left(int row) =>
+        tester.getTopLeft(find.byType(FlipCard).at(row * 5)).dx;
+    final start = left(0);
+
+    // Mot accepté : le refus a lieu sur la deuxième ligne
+    await _type(tester, 'CHATS');
+    await tester.tap(find.text('ENTRER'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+
+    await _type(tester, 'ABZZX');
+    // Le deuxième refus vérifie que la secousse peut être rejouée
+    for (var refusal = 1; refusal <= 2; refusal++) {
+      await tester.tap(find.text('ENTRER'));
+      await tester.pump();
+      final offsets = <double>[];
+      for (var i = 0; i < 25; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+        offsets.add(left(1) - start);
+        expect(left(0), start, reason: 'refus $refusal, étape $i');
+      }
+      expect(offsets.reduce(max), greaterThan(4), reason: 'refus $refusal');
+      expect(offsets.reduce(min), lessThan(-4), reason: 'refus $refusal');
+      expect(offsets.last, closeTo(0, 0.01), reason: 'refus $refusal');
+    }
   });
 }
