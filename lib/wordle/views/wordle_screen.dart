@@ -165,7 +165,6 @@ class _WordleScreenState extends State<WordleScreen>
       child: Board(
         board: _board,
         flipCardState: _flipCardKeys,
-        flipCardKeys: _flipCardKeys,
         shake: _shakeController,
         shakenRow: _currentWordIndex,
       ),
