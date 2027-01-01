@@ -17,7 +17,6 @@ class Board extends StatelessWidget {
       {super.key,
       required this.board,
       required this.flipCardState,
-      required List<List<GlobalKey<FlipCardState>>> flipCardKeys,
       required this.shake,
       required this.shakenRow});
 
